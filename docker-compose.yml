@@ -1,0 +1,25 @@
+services:
+  crossfade:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: crossfade:latest
+    container_name: crossfade
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      RED_IMAGE_API_KEY: "0123456789abcdefg"
+      QUI_CLIENT_PROXY: "http://localhost:7476/proxy/your-proxy-key"
+      TIDAL_CLIENT_ID: "0123456789abcdefg"
+      TIDAL_CLIENT_SECRET: "0123456789abcdefg"
+      GENERATE_MONO_SPECTROGRAMS: "true"
+      DELETE_GENERATED_TORRENTS: "true"
+      SHOW_SYSTEM_LOG: "false"
+      DELETE_HOLD_TIME_MS: "500"
+      SHOW_TRACK_BITRATE: "false"
+    volumes:
+      - ./watch:/data/watch
+      - ./output:/data/output
+      - ./config/mkbrr:/config/mkbrr:ro
+      - ./spectrograms:/app/spectrograms
