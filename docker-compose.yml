@@ -1,9 +1,6 @@
 services:
   crossfade:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: crossfade:latest
+    image: ghcr.io/anon28410/crossfade:latest
     container_name: crossfade
     restart: unless-stopped
     ports:

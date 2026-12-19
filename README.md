@@ -92,25 +92,31 @@ flowchart LR
 
 ## Quick Start
 
-1. **Clone the repository and configure your environment** — Edit the `environment` values and `volumes` mounts in [`docker-compose.yml`](docker-compose.yml):
+1. **Configure [`docker-compose.yml`](docker-compose.yml)** — Copy [`docker-compose.yml`](docker-compose.yml) to your host and update the `environment` values and `volumes` mounts.
+2. **Configure your `mkbrr` `red` preset** — Add your `red` preset to `./config/mkbrr/presets.yaml` (see the [mkbrr presets docs](https://mkbrr.com/features/presets)).
+3. **Start Crossfade**:
 
    ```bash
-   git clone <repository-url>
-   cd crossfade
+   docker compose up -d
    ```
 
-2. **Configure your `mkbrr` `red` preset** — Create `./config/mkbrr/presets.yaml` containing a `red` preset following the [mkbrr presets documentation](https://mkbrr.com/features/presets).
-
-3. **Build and start the container**:
-
-   ```bash
-   docker compose up -d --build
-   ```
-
-   Open `http://localhost:3000` in your browser. The container includes a built-in `HEALTHCHECK` against `/api/system/check-tools` and mounts `./watch`, `./output`, `./config/mkbrr` (read-only), and a persistent `spectrograms` volume.
+   Open `http://localhost:3000` in your browser. The container includes a built-in `HEALTHCHECK` against `/api/system/check-tools`.
 
 > [!TIP]
 > All environment variables are read at runtime—after changing values in [`docker-compose.yml`](docker-compose.yml), apply them with `docker compose up -d` (no image rebuild required). If a secret contains literal `$` characters, escape each `$` as `$$` so Compose does not interpolate it.
+
+<details>
+<summary><strong>Build the image yourself (optional)</strong></summary>
+
+Clone the repository, replace `image:` with `build: .` in [`docker-compose.yml`](docker-compose.yml), and build locally:
+
+```bash
+git clone https://github.com/anon28410/crossfade.git
+cd crossfade
+docker compose up -d --build
+```
+
+</details>
 
 ---
 
@@ -118,17 +124,17 @@ flowchart LR
 
 For Docker deployments, configure variables under `environment:` in [`docker-compose.yml`](docker-compose.yml) and map your host media directories via `volumes:` (`WATCH_DIR` and `OUTPUT_DIR` are already set to `/data/watch` and `/data/output` inside the image). For local development, copy [`.example.env.local`](.example.env.local) to `.env.local`:
 
-| Variable                     | Default                                        | Description                                                                             |
-| ---------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `RED_IMAGE_API_KEY`          | —                                              | RED API key with torrent permissions enabled (used for cover art uploads)               |
-| `QUI_CLIENT_PROXY`           | —                                              | [QUI](https://github.com/autobrr/qui) qBittorrent proxy base URL                        |
-| `TIDAL_CLIENT_ID`            | —                                              | TIDAL API client ID for the integrated search view                                      |
-| `TIDAL_CLIENT_SECRET`        | —                                              | TIDAL API client secret for the integrated search view                                  |
-| `GENERATE_MONO_SPECTROGRAMS` | `true`                                         | Set to `false` to render stereo spectrograms instead of mono                            |
-| `DELETE_GENERATED_TORRENTS`  | `true`                                         | Also delete matching `.torrent` files when deleting an album                            |
-| `SHOW_SYSTEM_LOG`            | `false`                                        | Display the collapsible system debug log in the UI                                      |
-| `DELETE_HOLD_TIME_MS`        | `500`                                          | Hold duration in milliseconds before the delete button triggers                         |
-| `SHOW_TRACK_BITRATE`         | `false`                                        | Show individual track bitrates in the tracklist                                         |
+| Variable                     | Default                                        | Description                                                                                |
+| ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `RED_IMAGE_API_KEY`          | —                                              | RED API key with torrent permissions enabled (used for cover art uploads)                  |
+| `QUI_CLIENT_PROXY`           | —                                              | [QUI](https://github.com/autobrr/qui) qBittorrent proxy base URL                           |
+| `TIDAL_CLIENT_ID`            | —                                              | TIDAL API client ID for the integrated search view                                         |
+| `TIDAL_CLIENT_SECRET`        | —                                              | TIDAL API client secret for the integrated search view                                     |
+| `GENERATE_MONO_SPECTROGRAMS` | `true`                                         | Set to `false` to render stereo spectrograms instead of mono                               |
+| `DELETE_GENERATED_TORRENTS`  | `true`                                         | Also delete matching `.torrent` files when deleting an album                               |
+| `SHOW_SYSTEM_LOG`            | `false`                                        | Display the collapsible system debug log in the UI                                         |
+| `DELETE_HOLD_TIME_MS`        | `500`                                          | Hold duration in milliseconds before the delete button triggers                            |
+| `SHOW_TRACK_BITRATE`         | `false`                                        | Show individual track bitrates in the tracklist                                            |
 | `WATCH_DIR`                  | `/data/watch` _(Docker)_ / `./watch` _(local)_ | Input directory scanned for incoming albums _(local dev only; use volume mount in Docker)_ |
 | `OUTPUT_DIR`                 | `/data/output` _(Docker)_                      | Destination directory for seeding copies _(local dev only; use volume mount in Docker)_    |
 
@@ -177,9 +183,13 @@ npm run start
 
 ```text
 .
+├── .github/
+│   └── workflows/
+│       └── docker.yml      # Multi-arch GHCR build & push workflow
 ├── app/
 │   ├── api/                # Analysis, audio streaming, QC checks, torrent, qBittorrent, TIDAL
 │   ├── globals.css         # Tailwind v4 theme variables
+│   ├── icon.svg            # App logo and favicon
 │   ├── layout.tsx          # Root layout wrapped in ToolChecker
 │   └── page.tsx            # Entry point rendering Dashboard
 ├── components/
@@ -192,6 +202,7 @@ npm run start
 │   ├── tidal-search.tsx    # Integrated TIDAL search view
 │   └── tool-checker.tsx    # Startup CLI prerequisite verification gate
 ├── lib/
+│   ├── config.ts           # Runtime UI configuration helper
 │   ├── qbittorrent.ts      # qBittorrent/QUI proxy API client
 │   ├── tool-check.ts       # CLI dependency and mkbrr preset checker
 │   └── utils/              # Audio metadata, quality analysis, file ops, path & name helpers
